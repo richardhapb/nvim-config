@@ -134,6 +134,13 @@ eq(dv.view.file_history.layout, dv.view.default.layout, 'file history follows th
 eq(vim.tbl_contains(vim.opt.diffopt:get(), 'followwrap'), true,
   "followwrap is set, or diff mode forces 'nowrap' back on")
 
+-- enhanced_diff_hl links DiffviewDiffDelete to Comment, so deleted lines in
+-- the inline layout (every terminal under 190 columns) had no red background.
+local deleted = vim.api.nvim_get_hl(0, { name = 'DiffviewDiffDelete', link = false })
+local diff_delete = vim.api.nvim_get_hl(0, { name = 'DiffDelete', link = false })
+eq(deleted.bg ~= nil and deleted.bg == diff_delete.bg, true,
+  'diffview deleted lines use the DiffDelete background')
+
 -- The reviewers are driven from these two modules; their user commands are the
 -- entry points the `tmux-mr` script calls, so a rename breaks it silently.
 for _, cmd in ipairs({ 'CheckrMR', 'CheckrMROpen', 'CheckrMRReview', 'GhPR', 'GhPROpen', 'GhPRReview' }) do

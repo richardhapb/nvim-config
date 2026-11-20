@@ -89,6 +89,9 @@ local function custom_hl()
       hl(0, 'DiffAdd', { bg = "#004000" })
       hl(0, 'DiffChange', { bg = "#000040" })
       hl(0, 'DiffDelete', { bg = "#400000" })
+      -- enhanced_diff_hl links diffview's deleted lines to Comment; define the
+      -- group first so its default link doesn't win.
+      hl(0, 'DiffviewDiffDeleteDim', { link = 'DiffDelete' })
 
       -- Mode
       hl(0, 'ModeMsg', { bg = "NONE", fg = "#FFCC00" })
