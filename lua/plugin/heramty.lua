@@ -38,6 +38,7 @@ M.cache = { index = nil }
 
 local LEVELS = vim.log.levels
 local DAILY_BOARD = "dde4e100-0980-4e59-9647-860055848327"
+local INBOX_BOARD = "f1dfdcb2-e4ae-4f5c-a05f-e6f16c93905c"
 local LISTS_BOARD = "5949751d-c2c9-4470-8be8-e26f5e65086a"
 
 local function notify(msg, level)
@@ -562,17 +563,27 @@ function M.new_note(bang, title)
   end
 end
 
----Create or open daily note
-function M.daily_note()
-  local title = os.date("%Y-%m-%d", os.time())
-  M.search_note(DAILY_BOARD, title, function(daily_note)
-    if daily_note then
+---@param board_id string
+---@param title string
+local function open_or_create(board_id, title)
+  M.search_note(board_id, title, function(note_id)
+    if note_id then
       notify('Loaded "' .. title .. '"')
-      M.open_note(daily_note)
+      M.open_note(note_id)
     else
-      create_note(DAILY_BOARD, title)
+      create_note(board_id, title)
     end
   end)
+end
+
+---Create or open daily note
+function M.daily_note()
+  open_or_create(DAILY_BOARD, os.date("%Y-%m-%d"))
+end
+
+---Create or open today's notes in Inbox
+function M.today_notes()
+  open_or_create(INBOX_BOARD, os.date("%Y-%m-%d") .. "-notes")
 end
 
 ---Open groceries note
@@ -780,6 +791,8 @@ function M.setup(opts)
   cmd('Heramty', function() M.pick_notes() end, { desc = 'HeraMty: open note picker' })
   cmd('HeramtyNew', function(a) M.new_note(a.bang, a.args) end,
     { nargs = '?', bang = true, desc = 'HeraMty: new note (! to pick a board)' })
+  cmd('HeramtyToday', function() M.today_notes() end,
+    { desc = "HeraMty: open or create today's notes" })
   cmd('HeramtyRename', function() M.rename() end, { desc = 'HeraMty: rename note' })
   cmd('HeramtyMove', function() M.move() end, { desc = 'HeraMty: move note to a board' })
   cmd('HeramtyDelete', function() M.delete() end, { desc = 'HeraMty: delete note' })

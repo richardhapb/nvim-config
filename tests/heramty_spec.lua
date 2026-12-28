@@ -39,4 +39,21 @@ eq(q({ after = 'a+b/c==' }), 'limit=200&after=a%2Bb%2Fc%3D%3D', 'cursor is url-e
 eq(q({ after = vim.NIL }), 'limit=200', 'vim.NIL cursor is dropped')
 eq(q({ after = '' }), 'limit=200', 'empty cursor is dropped')
 
+-- ── today_notes (open or create) ─────────────────────────────────────────────
+
+local title = os.date('%Y-%m-%d') .. '-notes'
+local opened, created
+hmt.open_note = function(id) opened = id end
+vim.env.HERAMTY_API_KEY = 'test'
+vim.system = function(_, opts) created = vim.json.decode(opts.stdin) end
+
+hmt.search_note = function(_, _, cb) cb('note-id') end
+hmt.today_notes()
+eq(opened, 'note-id', 'opens the existing note')
+eq(created, nil, 'does not create a duplicate')
+
+hmt.search_note = function(_, _, cb) cb(nil) end
+hmt.today_notes()
+eq(created.title, title, 'creates the note when missing')
+
 print(('ok - %d checks passed'):format(checks))
